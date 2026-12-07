@@ -28,11 +28,24 @@ JOKE = (
 )
 
 
+def validate(joke: str) -> None:
+    """Validate the entry line against the bounty rules.
+
+    Raises ValueError with a per-rule message when a rule is violated:
+      * non-empty, no surrounding whitespace
+      * 1 to 199 characters
+      * exactly one sentence (one period, ending the line)
+    """
+    if not joke or joke.strip() != joke:
+        raise ValueError("joke must be non-empty with no surrounding whitespace")
+    if not 1 <= len(joke) <= 199:
+        raise ValueError(f"joke is {len(joke)} chars, must be 1-199")
+    if joke.count(".") != 1 or not joke.endswith("."):
+        raise ValueError("joke must be exactly one sentence (one period at the end)")
+
+
 def main() -> None:
-    # The gate: UTF-8 text, 1 to 199 characters, exactly one sentence.
-    assert 1 <= len(JOKE) <= 199, f"joke is {len(JOKE)} chars, must be 1-199"
-    assert JOKE.strip() == JOKE and JOKE, "joke must not be only whitespace"
-    assert JOKE.count(".") == 1 and JOKE.endswith("."), "must be one sentence"
+    validate(JOKE)
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
